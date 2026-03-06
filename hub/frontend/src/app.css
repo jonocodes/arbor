@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+/* Tokyo Night dark theme (default) */
+:root {
+  --bg-primary: #1a1b26;
+  --bg-secondary: #16161e;
+  --bg-sidebar: #1a1b26;
+  --bg-hover: #292e42;
+  --bg-active: #33467c;
+  --fg-primary: #a9b1d6;
+  --fg-secondary: #565f89;
+  --fg-muted: #3b4261;
+  --accent: #7aa2f7;
+  --green: #73daca;
+  --red: #f7768e;
+  --amber: #e0af68;
+  --border: #292e42;
+}
+
+/* Rosé Pine Dawn light theme — via system preference */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg-primary: #faf4ed;
+    --bg-secondary: #f2e9e1;
+    --bg-sidebar: #faf4ed;
+    --bg-hover: #f2e9e1;
+    --bg-active: #dfdad9;
+    --fg-primary: #575279;
+    --fg-secondary: #797593;
+    --fg-muted: #9893a5;
+    --accent: #907aa9;
+    --green: #56949f;
+    --red: #b4637a;
+    --amber: #ea9d34;
+    --border: #dfdad9;
+  }
+}
+
+/* Rosé Pine Dawn light theme — via manual override */
+:root[data-theme="light"] {
+  --bg-primary: #faf4ed;
+  --bg-secondary: #f2e9e1;
+  --bg-sidebar: #faf4ed;
+  --bg-hover: #f2e9e1;
+  --bg-active: #dfdad9;
+  --fg-primary: #575279;
+  --fg-secondary: #797593;
+  --fg-muted: #9893a5;
+  --accent: #907aa9;
+  --green: #56949f;
+  --red: #b4637a;
+  --amber: #ea9d34;
+  --border: #dfdad9;
+}
+
+html, body, #app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg-primary);
+  color: var(--fg-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+/* Smooth transitions for theme-aware elements */
+* {
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--fg-muted);
+  border-radius: 3px;
+}

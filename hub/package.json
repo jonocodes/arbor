@@ -1,0 +1,21 @@
+{
+  "name": "arbor-hub",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:server": "bun run --watch src/server/index.ts",
+    "dev:frontend": "cd frontend && bun run dev",
+    "dev": "concurrently -n server,frontend -c blue,green \"bun run dev:server\" \"bun run dev:frontend\"",
+    "build": "cd frontend && bun run build",
+    "start": "bun run src/server/index.ts"
+  },
+  "dependencies": {
+    "@types/ws": "^8.18.1",
+    "hono": "^4.7.0",
+    "ws": "^8.19.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
