@@ -9,18 +9,34 @@
 
   let { collapsed, onCreated, onCancel }: Props = $props();
 
-  let name = $state("");
+  const MONTHS = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+
+  function generateName(): string {
+    const now = new Date();
+    const mon = MONTHS[now.getMonth()];
+    const day = String(now.getDate()).padStart(2, "0");
+    const hr = String(now.getHours()).padStart(2, "0");
+    const min = String(now.getMinutes()).padStart(2, "0");
+    const sec = String(now.getSeconds()).padStart(2, "0");
+    return `${mon}${day}-${hr}${min}${sec}`;
+  }
+
+  let name = $state(generateName());
   let error = $state<string | null>(null);
   let submitting = $state(false);
+  let inputEl = $state<HTMLInputElement | null>(null);
+
+  $effect(() => {
+    if (inputEl) {
+      inputEl.focus();
+      inputEl.select();
+    }
+  });
 
   const VALID = /^[a-z0-9][a-z0-9 -]*$/;
 
   async function submit() {
     const trimmed = name.trim();
-    if (!trimmed) {
-      onCancel();
-      return;
-    }
     if (!VALID.test(trimmed) || trimmed.length > 40) {
       error = "Lowercase letters, numbers, hyphens, spaces (max 40)";
       return;
@@ -51,11 +67,10 @@
     <input
       type="text"
       bind:value={name}
+      bind:this={inputEl}
       onkeydown={onKeydown}
-      placeholder="session name"
       maxlength={40}
       disabled={submitting}
-      autofocus
     />
     {#if error}
       <span class="error">{error}</span>

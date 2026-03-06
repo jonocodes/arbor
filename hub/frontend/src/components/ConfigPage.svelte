@@ -34,13 +34,14 @@
   let info = $state<InfoData | null>(null);
   let saving = $state(false);
   let saved = $state(false);
-  let webStartedAt = Date.now();
-  let webUptime = $state(0);
   let timer: ReturnType<typeof setInterval> | null = null;
 
   // Local form state
   let shell = $state("");
   let startDir = $state("");
+  let initCommand = $state("");
+  let defaultShell = $state("");
+  let defaultStartDir = $state("");
 
   function fmt(bytes: number): string {
     if (bytes >= 1024 ** 3) return (bytes / 1024 ** 3).toFixed(1) + " GB";
@@ -64,16 +65,21 @@
       const res = await fetch("/api/info");
       if (res.ok) info = await res.json();
     } catch { /* ignore */ }
-    webUptime = Date.now() - webStartedAt;
   }
 
   async function fetchConfig() {
     try {
       const res = await fetch("/api/config");
       if (res.ok) {
-        config = await res.json();
-        shell = config!.shell;
-        startDir = config!.startDir;
+        const data = await res.json();
+        config = data;
+        shell = data.shell;
+        startDir = data.startDir;
+        initCommand = data.initCommand || "";
+        if (data.defaults) {
+          defaultShell = data.defaults.shell;
+          defaultStartDir = data.defaults.startDir;
+        }
       }
     } catch { /* ignore */ }
   }
@@ -85,7 +91,7 @@
       const res = await fetch("/api/config", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ shell, startDir, theme }),
+        body: JSON.stringify({ shell, startDir, initCommand, theme }),
       });
       if (res.ok) {
         config = await res.json();
@@ -123,9 +129,9 @@
         id="shell"
         type="text"
         bind:value={shell}
-        placeholder="$SHELL (default)"
+        placeholder={defaultShell || "$SHELL"}
       />
-      <span class="hint">Leave empty to use $SHELL</span>
+      <span class="hint">Leave empty for default ({defaultShell || "$SHELL"})</span>
     </div>
 
     <div class="field">
@@ -134,9 +140,20 @@
         id="startDir"
         type="text"
         bind:value={startDir}
-        placeholder="$HOME (default)"
+        placeholder={defaultStartDir || "$HOME"}
       />
-      <span class="hint">Working directory for new sessions</span>
+      <span class="hint">Leave empty for default ({defaultStartDir || "$HOME"})</span>
+    </div>
+
+    <div class="field">
+      <label for="initCommand">Init command</label>
+      <input
+        id="initCommand"
+        type="text"
+        bind:value={initCommand}
+        placeholder="none"
+      />
+      <span class="hint">Runs before the shell starts (e.g. pwd, ls, neofetch)</span>
     </div>
 
     <div class="field">
@@ -180,8 +197,6 @@
           <dd>{fmtDuration(info.systemUptime)}</dd>
           <dt>Server</dt>
           <dd>{fmtDuration(info.serverUptime)}</dd>
-          <dt>Web</dt>
-          <dd>{fmtDuration(webUptime)}</dd>
         </dl>
       </div>
 

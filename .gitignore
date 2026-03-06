@@ -1,2 +1,3 @@
 .flox
 node_modules
+hub/frontend/dist

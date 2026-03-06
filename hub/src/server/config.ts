@@ -4,14 +4,16 @@ import { join, dirname } from "path";
 export interface Config {
   shell: string;
   startDir: string;
+  initCommand: string;
   theme: "system" | "dark" | "light";
 }
 
 const CONFIG_PATH = join(process.env.HOME || "/tmp", ".arbor/config.json");
 
 const defaults: Config = {
-  shell: "",       // empty = use $SHELL
-  startDir: "",    // empty = use $HOME
+  shell: "",          // empty = use login shell
+  startDir: "",       // empty = use $HOME
+  initCommand: "",    // empty = none
   theme: "system",
 };
 

@@ -172,20 +172,20 @@ Collapsed sidebar:
 **Goal:** Status dots reflect real terminal activity.
 
 ### 4.1 Backend: pty activity tracking
-- [ ] `src/server/activity.ts` — tracks last-byte timestamp per session
-- [ ] For each session with an open ttyd connection: tap the byte stream
-- [ ] Record `lastActive[sessionName] = Date.now()` on each chunk
-- [ ] `isRunning(name): boolean` — true if lastActive within ACTIVITY_WINDOW_MS
+- [x] `src/server/activity.ts` — tracks last-byte timestamp per session
+- [x] For each session with an open ttyd connection: tap the byte stream
+- [x] Record `lastActive[sessionName] = Date.now()` on each chunk
+- [x] `isRunning(name): boolean` — true if lastActive within ACTIVITY_WINDOW_MS
 
 ### 4.2 Status in API response
-- [ ] `GET /api/sessions` now returns `{ name, created, lastAttached, status: 'running' | 'idle' }`
-- [ ] Status computed from activity tracker at request time
+- [x] `GET /api/sessions` now returns `{ name, created, lastAttached, status: 'running' | 'idle' }`
+- [x] Status computed from activity tracker at request time
 
 ### 4.3 Frontend: live status dots
-- [ ] Poll `/api/sessions` every 2 seconds (already polling for session list)
-- [ ] Update dot colour per session: green = running, grey = idle
-- [ ] Dot transitions smoothly (CSS transition on colour)
-- [ ] Collapsed sidebar: dots only, still update
+- [x] Poll `/api/sessions` every 2 seconds (already polling for session list)
+- [x] Update dot colour per session: green = running, grey = idle
+- [x] Dot transitions smoothly (CSS transition on colour)
+- [x] Collapsed sidebar: dots only, still update
 
 **Milestone:** Status dots go green when a command is running, grey when idle. Works for all sessions including ones not currently viewed.
 

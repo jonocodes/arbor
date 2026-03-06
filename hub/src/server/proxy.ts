@@ -1,4 +1,5 @@
 import { ensureTtyd, killTtyd } from "./ttyd.ts";
+import { recordActivity, clearActivity } from "./activity.ts";
 
 async function fetchToken(port: number, attempts: number): Promise<string> {
   for (let i = 0; i < attempts; i++) {
@@ -60,6 +61,8 @@ export function proxyToTtyd(
     ws.addEventListener("message", (e) => {
       // Forward ttyd output (binary frames) to browser client
       clientWs.send(e.data as ArrayBuffer);
+      // Track activity: any output from ttyd means the session is active
+      recordActivity(sessionName);
     });
 
     ws.addEventListener("close", () => {
@@ -116,6 +119,7 @@ export function proxyToTtyd(
       if (upstream.ws) {
         upstream.ws.close();
       }
+      clearActivity(sessionName);
       killTtyd(sessionName);
     },
   };

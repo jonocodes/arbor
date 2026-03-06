@@ -10,19 +10,10 @@
     activeSession: string | null;
     onSelect: (name: string) => void;
     onToggle: () => void;
-    theme: "system" | "dark" | "light";
-    onToggleTheme: () => void;
     onShowInfo: () => void;
   }
 
-  let { collapsed, mobileOpen, activeSession, onSelect, onToggle, theme, onToggleTheme, onShowInfo }: Props = $props();
-
-  // Resolve effective theme for the icon
-  function isDark(t: "system" | "dark" | "light"): boolean {
-    if (t === "dark") return true;
-    if (t === "light") return false;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
-  }
+  let { collapsed, mobileOpen, activeSession, onSelect, onToggle, onShowInfo }: Props = $props();
 
   let showNewInput = $state(false);
   let confirmingKill = $state<string | null>(null);
@@ -79,11 +70,7 @@
     </button>
     {#if !collapsed}
       <span class="brand">Arbor</span>
-      <span class="header-spacer"></span>
     {/if}
-    <button class="theme-btn" onclick={onToggleTheme} title="Toggle theme">
-      {isDark(theme) ? "☀" : "☾"}
-    </button>
   </div>
 
   <div class="session-list">
@@ -200,30 +187,6 @@
   .brand {
     font-weight: 600;
     font-size: 0.875rem;
-    color: var(--fg-primary);
-  }
-
-  .header-spacer {
-    flex: 1;
-  }
-
-  .theme-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border: none;
-    background: transparent;
-    color: var(--fg-secondary);
-    cursor: pointer;
-    border-radius: 6px;
-    font-size: 0.875rem;
-    flex-shrink: 0;
-  }
-
-  .theme-btn:hover {
-    background: var(--bg-hover);
     color: var(--fg-primary);
   }
 

@@ -24,17 +24,6 @@
     }
   }
 
-  function onToggleTheme() {
-    if (theme === "system") {
-      const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      applyTheme(systemDark ? "light" : "dark");
-    } else if (theme === "light") {
-      applyTheme("dark");
-    } else {
-      applyTheme("light");
-    }
-  }
-
   // Load saved theme on startup
   onMount(async () => {
     try {
@@ -98,8 +87,6 @@
     {activeSession}
     onSelect={onSelectSession}
     onToggle={onToggleSidebar}
-    {theme}
-    onToggleTheme={onToggleTheme}
     {onShowInfo}
   />
 

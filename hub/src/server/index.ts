@@ -1,18 +1,24 @@
 import { Hono } from "hono";
 import { serveStatic } from "hono/bun";
 import { resolve } from "path";
-import { listSessions, createSession, renameSession, killSession, getSocketPath } from "./sessions.ts";
+import { listSessions, createSession, renameSession, killSession, getSocketPath, getDefaultShell } from "./sessions.ts";
 import { proxyToTtyd } from "./proxy.ts";
 import { killAllTtyd } from "./ttyd.ts";
 import { freemem, totalmem, uptime } from "os";
 import { readConfig, writeConfig } from "./config.ts";
+import { isRunning } from "./activity.ts";
 
 const app = new Hono();
 const serverStartedAt = Date.now();
 
 app.get("/api/sessions", async (c) => {
   const sessions = await listSessions();
-  return c.json(sessions);
+  // Overlay activity-based running status
+  const enriched = sessions.map((s) => ({
+    ...s,
+    status: isRunning(s.name) ? "running" as const : "idle" as const,
+  }));
+  return c.json(enriched);
 });
 
 app.post("/api/sessions", async (c) => {
@@ -66,7 +72,14 @@ app.get("/api/info", async (c) => {
 });
 
 app.get("/api/config", (c) => {
-  return c.json(readConfig());
+  const config = readConfig();
+  return c.json({
+    ...config,
+    defaults: {
+      shell: getDefaultShell(),
+      startDir: process.env.HOME || "",
+    },
+  });
 });
 
 app.put("/api/config", async (c) => {

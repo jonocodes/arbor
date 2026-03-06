@@ -1,5 +1,6 @@
 import { spawn } from "bun";
 import { mkdirSync, readdirSync, renameSync, unlinkSync, existsSync, statSync, readFileSync, writeFileSync } from "fs";
+import { execSync } from "child_process";
 import { join } from "path";
 import { readConfig } from "./config.ts";
 
@@ -74,7 +75,18 @@ export async function listSessions(): Promise<Session[]> {
 // Allow: lowercase, numbers, hyphens, spaces. Must start with alphanumeric.
 const SESSION_NAME_RE = /^[a-z0-9][a-z0-9 -]{0,39}$/;
 
+export function getDefaultShell(): string {
+  return userShell();
+}
+
 function userShell(): string {
+  // $SHELL may not reflect the user's login shell (e.g. NixOS sets it to bash).
+  // Check /etc/passwd for the real login shell.
+  try {
+    const entry = execSync(`getent passwd ${process.env.USER || "root"}`, { encoding: "utf-8" }).trim();
+    const loginShell = entry.split(":").pop();
+    if (loginShell) return loginShell;
+  } catch { /* fall through */ }
   return process.env.SHELL || "bash";
 }
 
@@ -110,6 +122,20 @@ export async function createSession(name: string): Promise<{ ok: true } | { ok: 
 
   // Write metadata with PID
   writeFileSync(metaPath(name), JSON.stringify({ created: Date.now(), pid: proc.pid }));
+
+  // Send init command into the shell via dtach attach
+  if (config.initCommand && existsSync(sock)) {
+    setTimeout(() => {
+      const child = spawn({
+        cmd: ["dtach", "-p", sock],
+        stdin: "pipe",
+        stdout: "ignore",
+        stderr: "ignore",
+      });
+      child.stdin.write(config.initCommand + "\n");
+      child.stdin.end();
+    }, 300);
+  }
 
   return { ok: true };
 }
